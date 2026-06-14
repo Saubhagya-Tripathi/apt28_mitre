@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Operation APT28 | MITRE ATT&CK Navigator Investigation Challenge</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #eef3f8;
+      --panel: #ffffff;
+      --panel-2: #f7fafc;
+      --ink: #16202f;
+      --muted: #607086;
+      --line: #d9e3ef;
+      --accent: #2f6fed;
+      --accent-2: #1645b3;
+      --good: #1f8f5f;
+      --warn: #c97a0b;
+      --danger: #b42318;
+      --shadow: 0 12px 30px rgba(18, 38, 63, 0.08);
+      --shadow-sm: 0 6px 18px rgba(18, 38, 63, 0.06);
+    }
+    body{
+      background:
+        radial-gradient(circle at top left, rgba(47,111,237,0.08), transparent 30%),
+        linear-gradient(180deg, #f7faff 0%, #eef3f8 100%);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    .app-shell{ max-width: 1600px; }
+    .hero{
+      background: linear-gradient(135deg, #193a78 0%, #2553b8 48%, #315fd0 100%);
+      color: white;
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+    .hero:before{
+      content:"";
+      position:absolute;
+      inset:-60px auto auto -50px;
+      width:240px; height:240px;
+      border-radius:50%;
+      background: rgba(255,255,255,.08);
+    }
+    .hero:after{
+      content:"";
+      position:absolute;
+      inset:auto -60px -90px auto;
+      width:280px; height:280px;
+      border-radius:50%;
+      background: rgba(255,255,255,.07);
+    }
+    .hero h1{ letter-spacing: -0.03em; }
+    .status-pill{
+      background: rgba(255,255,255,.14);
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 999px;
+      padding: .55rem .85rem;
+      backdrop-filter: blur(8px);
+    }
+    .panel{
+      background: var(--panel);
+      border: 1px solid rgba(217,227,239,.8);
+      border-radius: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .panel-soft{
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    .sidebar{
+      position: sticky;
+      top: 1rem;
+    }
+    .badge-chip{
+      display:inline-flex;
+      align-items:center;
+      gap:.45rem;
+      padding:.45rem .7rem;
+      border-radius:999px;
+      background:#eef4ff;
+      border:1px solid #d7e5ff;
+      color:#1b4fc9;
+      font-weight:600;
+      margin:.2rem .35rem .2rem 0;
+    }
+    .badge-locked{
+      background:#f4f7fb;
+      border-color:#e3eaf4;
+      color:#8a98a8;
+    }
+    .evidence-item{
+      border:1px solid #e3ebf5;
+      background: linear-gradient(180deg, #fff, #f9fbfe);
+      border-radius: 14px;
+      padding: .75rem .85rem;
+      margin-bottom:.65rem;
+    }
+    .evidence-item .icon{
+      width: 34px; height: 34px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      border-radius: 10px;
+      background:#eaf2ff;
+      color:#2759cc;
+      flex-shrink:0;
+    }
+    .task-shell{
+      border:1px solid rgba(217,227,239,.92);
+      border-radius: 22px;
+      background: linear-gradient(180deg, #fff 0%, #fbfcfe 100%);
+      box-shadow: var(--shadow);
+    }
+    .task-step{
+      display:inline-flex;
+      align-items:center;
+      gap:.4rem;
+      padding:.4rem .72rem;
+      border-radius:999px;
+      background:#edf4ff;
+      color:#214fb8;
+      font-weight:700;
+    }
+    .objective-tag{
+      display:inline-flex;
+      align-items:center;
+      gap:.4rem;
+      padding:.4rem .72rem;
+      border-radius:999px;
+      background:#f1f5f9;
+      color:#44566c;
+      border:1px solid #dfe7f0;
+      font-size:.95rem;
+    }
+    .hint-box{
+      border-left: 4px solid #8ab4ff;
+      background: #f7fbff;
+      border-radius: 12px;
+    }
+    .answer-input{
+      font-size: 1.05rem;
+      border-radius: 14px;
+      padding: .9rem 1rem;
+      border-color: #cfd9e6;
+    }
+    .answer-input:focus{
+      border-color: #6b95ff;
+      box-shadow: 0 0 0 .25rem rgba(47,111,237,.12);
+    }
+    .phase-summary{
+      border:1px solid #d9e5f4;
+      background: linear-gradient(180deg, #f8fbff, #eef5ff);
+      border-radius: 20px;
+    }
+    .timeline{
+      border-left: 2px solid #d7e3f1;
+      margin-left: 12px;
+      padding-left: 18px;
+    }
+    .timeline-item{
+      position: relative;
+      margin-bottom: 1rem;
+    }
+    .timeline-item:before{
+      content:"";
+      position:absolute;
+      left: -27px;
+      top: .32rem;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #2f6fed;
+      box-shadow: 0 0 0 4px #e8f0ff;
+    }
+    .mini-muted{ color: var(--muted); }
+    .metric{
+      background: rgba(255,255,255,.12);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius: 16px;
+      padding: .8rem 1rem;
+      min-height: 76px;
+    }
+    .metric-label{ font-size:.82rem; opacity:.86; text-transform:uppercase; letter-spacing:.05em; }
+    .metric-value{ font-size:1.22rem; font-weight:800; line-height:1.2; }
+    .progress-thin{ height: .7rem; border-radius: 999px; }
+    .offcanvas{
+      background: #f7fbff;
+    }
+    .btn-cyber{
+      background: linear-gradient(135deg, #2f6fed, #1645b3);
+      color:white;
+      border:none;
+      box-shadow: 0 10px 22px rgba(47,111,237,.2);
+    }
+    .btn-cyber:hover{ color:white; transform: translateY(-1px); }
+    .btn-outline-cyber{
+      border-color:#b7caf0;
+      color:#1e4faf;
+      background:white;
+    }
+    .btn-outline-cyber:hover{
+      background:#eef4ff;
+      color:#153f97;
+    }
+    .form-control, .form-select{
+      border-radius: 14px;
+    }
+    .alert-soft{
+      border-radius: 16px;
+      border:1px solid #d9e5f4;
+    }
+    .report-card{
+      background: white;
+      border:1px solid #dbe5f0;
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+    }
+    .small-kicker{
+      text-transform: uppercase;
+      letter-spacing: .11em;
+      font-size: .74rem;
+      font-weight: 700;
+      color: #6a7f99;
+    }
+    .nav-link{
+      cursor: pointer;
+    }
+    .tight-list li{ margin-bottom: .35rem; }
+    .task-locked{
+      opacity: .55;
+      filter: grayscale(.1);
+    }
+    .score-flash{
+      animation: pulseGlow .6s ease-in-out;
+    }
+    @keyframes pulseGlow{
+      0%{ transform: scale(1); }
+      50%{ transform: scale(1.02); }
+      100%{ transform: scale(1); }
+    }
+    @media (max-width: 991.98px){
+      .sidebar{ position: static; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container-fluid app-shell py-4 py-lg-4 px-3 px-lg-4">
+    <div class="hero p-4 p-lg-5 mb-4">
+      <div class="row align-items-center position-relative" style="z-index:1;">
+        <div class="col-lg-8">
+          <div class="small-kicker text-white-50 mb-2">SOC Investigation Dashboard</div>
+          <h1 class="display-5 fw-bold mb-2">Operation APT28</h1>
+          <div class="fs-5 fw-light">MITRE ATT&CK Navigator Investigation Challenge</div>
+          <div class="d-flex flex-wrap gap-2 mt-4">
+            <span class="status-pill"><i class="bi bi-shield-check me-2"></i>Mission Progress: <span id="headerProgress">0%</span></span>
+            <span class="status-pill"><i class="bi bi-graph-up-arrow me-2"></i>Investigation Score: <span id="headerScore">100</span></span>
+            <span class="status-pill"><i class="bi bi-person-badge me-2"></i>Current Rank: <span id="headerRank">APT28 Investigator</span></span>
+            <span class="status-pill"><i class="bi bi-exclamation-triangle me-2"></i>Threat Level: <span id="headerThreat">Low</span></span>
+          </div>
+        </div>
+        <div class="col-lg-4 mt-4 mt-lg-0">
+          <div class="row g-3">
+            <div class="col-6">
+              <div class="metric">
+                <div class="metric-label">Mission Progress</div>
+                <div class="metric-value"><span id="sidebarProgress">0%</span></div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="metric">
+                <div class="metric-label">Investigation Score</div>
+                <div class="metric-value"><span id="sidebarScore">100</span></div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="metric">
+                <div class="metric-label">Rank</div>
+                <div class="metric-value"><span id="sidebarRank">APT28 Investigator</span></div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="metric">
+                <div class="metric-label">Threat</div>
+                <div class="metric-value"><span id="sidebarThreat">Low</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="missionBriefCard" class="panel p-4 mb-4">
+      <div class="row align-items-center g-3">
+        <div class="col-lg-8">
+          <div class="small-kicker mb-2">Mission Brief</div>
+          <h2 class="h3 fw-bold mb-3">Newcorp Security Operations Center</h2>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div class="panel-soft p-3 h-100">
+                <div class="text-uppercase small text-secondary fw-bold mb-1">Organization</div>
+                <div class="fs-5 fw-semibold">Newcorp</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="panel-soft p-3 h-100">
+                <div class="text-uppercase small text-secondary fw-bold mb-1">Sector</div>
+                <div class="fs-5 fw-semibold">Rare Earth Metals Manufacturing</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="panel-soft p-3 h-100">
+                <div class="text-uppercase small text-secondary fw-bold mb-1">Threat Actor</div>
+                <div class="fs-5 fw-semibold">APT28</div>
+              </div>
+            </div>
+          </div>
+          <p class="mt-3 mb-0 text-secondary">
+            A classified intelligence report indicates that APT28 may be targeting organizations similar to Newcorp.
+            Your mission is to investigate ATT&CK Navigator data, determine how far the intrusion has progressed,
+            build an intelligence case, and prioritize monitoring actions.
+          </p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+          <button id="beginBtn" class="btn btn-cyber btn-lg px-4 py-3">
+            <i class="bi bi-play-circle me-2"></i>Begin Investigation
+          </button>
+          <div class="mt-3 mini-muted">You will only see the current task. Evidence builds as you advance.</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="investigationApp" class="row g-4 d-none">
+      <div class="col-lg-4 col-xl-3">
+        <div class="sidebar">
+          <div class="panel p-4 mb-4">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div>
+                <div class="small-kicker mb-1">Analyst Profile</div>
+                <div class="h5 fw-bold mb-0">Newcorp SOC Analyst</div>
+              </div>
+              <i class="bi bi-person-workspace fs-3 text-primary"></i>
+            </div>
+            <label class="form-label fw-semibold">Analyst Name</label>
+            <input id="analystNameInput" class="form-control mb-3" placeholder="Enter analyst name" />
+            <div class="d-grid gap-2">
+              <div class="panel-soft p-3">
+                <div class="small text-secondary text-uppercase fw-bold">Current Rank</div>
+                <div class="fs-5 fw-semibold" id="sideRank">APT28 Investigator</div>
+              </div>
+              <div class="panel-soft p-3">
+                <div class="small text-secondary text-uppercase fw-bold">Investigation Score</div>
+                <div class="fs-5 fw-semibold"><span id="sideScore">100</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel p-4 mb-4">
+            <div class="small-kicker mb-2">Mission Progress</div>
+            <div class="d-flex justify-content-between mb-2">
+              <span class="fw-semibold" id="progressLabel">0% complete</span>
+              <span class="mini-muted" id="completedFindingsLabel">0 findings</span>
+            </div>
+            <div class="progress progress-thin mb-3">
+              <div id="progressBar" class="progress-bar" style="width:0%"></div>
+            </div>
+            <div class="panel-soft p-3 mb-3">
+              <div class="small text-secondary text-uppercase fw-bold">Threat Level</div>
+              <div class="fs-5 fw-semibold" id="sideThreat">Low</div>
+            </div>
+            <div class="panel-soft p-3">
+              <div class="small text-secondary text-uppercase fw-bold mb-2">Completed Findings</div>
+              <div id="completedTasksList" class="mini-muted">No findings recorded yet.</div>
+            </div>
+          </div>
+
+          <div class="panel p-4 mb-4">
+            <div class="small-kicker mb-2">Evidence Board</div>
+            <div id="evidenceBoardSidebar"></div>
+          </div>
+
+          <div class="panel p-4 mb-4">
+            <div class="small-kicker mb-2">Earned Badges</div>
+            <div id="badgesSidebar"></div>
+          </div>
+
+          <div class="panel p-4 mb-4">
+            <div class="small-kicker mb-2">Quick Resources</div>
+            <div class="d-grid gap-2">
+              <a class="btn btn-outline-cyber" target="_blank" rel="noopener" href="https://mitre-attack.github.io/attack-navigator/">
+                <i class="bi bi-compass me-2"></i>Launch ATT&CK Navigator
+              </a>
+              <a class="btn btn-outline-cyber" target="_blank" rel="noopener" href="https://attack.mitre.org/groups/">
+                <i class="bi bi-diagram-3 me-2"></i>ATT&CK Groups
+              </a>
+              <a class="btn btn-outline-cyber" target="_blank" rel="noopener" href="https://attack.mitre.org/techniques/">
+                <i class="bi bi-list-check me-2"></i>ATT&CK Techniques
+              </a>
+              <button class="btn btn-outline-cyber" data-bs-toggle="offcanvas" data-bs-target="#notebookCanvas">
+                <i class="bi bi-journal-text me-2"></i>Open Notebook
+              </button>
+              <button id="resetBtn" class="btn btn-outline-danger">
+                <i class="bi bi-arrow-counterclockwise me-2"></i>Reset Investigation
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-8 col-xl-9">
+        <div id="mainContent"></div>
+      </div>
+    </div>
+
+    <div id="completionWrap" class="d-none">
+      <div class="report-card p-4 p-lg-5">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <div>
+            <div class="small-kicker mb-2">After Action Report</div>
+            <h2 class="display-6 fw-bold mb-1">AFTER ACTION REPORT</h2>
+            <div class="text-secondary">Threat actor: <strong>APT28</strong> · Investigation status: <strong>Completed</strong></div>
+          </div>
+          <div class="text-lg-end">
+            <div class="fs-6 text-uppercase text-secondary fw-bold">Threat Level</div>
+            <div class="fs-3 fw-bold text-danger">Critical</div>
+          </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+          <div class="col-lg-4">
+            <div class="panel-soft p-4 h-100">
+              <div class="small text-secondary text-uppercase fw-bold mb-1">Final Score</div>
+              <div class="display-6 fw-bold" id="finalScore"></div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="panel-soft p-4 h-100">
+              <div class="small text-secondary text-uppercase fw-bold mb-1">Final Rank</div>
+              <div class="display-6 fw-bold" id="finalRank"></div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="panel-soft p-4 h-100">
+              <div class="small text-secondary text-uppercase fw-bold mb-1">Mission Outcome</div>
+              <div class="display-6 fw-bold text-primary">Case Closed</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-7">
+            <div class="panel-soft p-4 mb-4">
+              <div class="h5 fw-bold mb-3">Investigation Timeline</div>
+              <div id="finalTimeline" class="timeline"></div>
+            </div>
+            <div class="panel-soft p-4">
+              <div class="h5 fw-bold mb-3">Evidence Summary</div>
+              <div id="finalEvidence"></div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="panel-soft p-4 mb-4">
+              <div class="h5 fw-bold mb-3">Earned Badges</div>
+              <div id="finalBadges"></div>
+            </div>
+            <div class="panel-soft p-4 mb-4">
+              <div class="h5 fw-bold mb-3">Learning Outcomes</div>
+              <ul class="tight-list mb-0">
+                <li>ATT&CK Navigator Usage</li>
+                <li>ATT&CK Techniques</li>
+                <li>ATT&CK Tactics</li>
+                <li>Threat Hunting</li>
+                <li>Adversary Profiling</li>
+                <li>Detection Planning</li>
+              </ul>
+            </div>
+            <div class="d-grid gap-2">
+              <button id="downloadReportBtn" class="btn btn-cyber btn-lg">
+                <i class="bi bi-download me-2"></i>Download Investigation Report
+              </button>
+              <button id="restartBtn" class="btn btn-outline-cyber btn-lg">
+                <i class="bi bi-arrow-repeat me-2"></i>Restart Investigation
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="offcanvas offcanvas-end" tabindex="-1" id="notebookCanvas" aria-labelledby="notebookCanvasLabel">
+    <div class="offcanvas-header">
+      <div>
+        <h5 class="offcanvas-title fw-bold" id="notebookCanvasLabel"><i class="bi bi-journal-text me-2"></i>Analyst Notebook</h5>
+        <div class="mini-muted">Notes are stored locally in your browser.</div>
+      </div>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+      <label class="form-label fw-semibold">Live Notes</label>
+      <textarea id="notesTextarea" class="form-control" rows="18" placeholder="Capture observations, hypotheses, and next actions..."></textarea>
+      <div class="d-flex justify-content-between align-items-center mt-3">
+        <div class="mini-muted"><i class="bi bi-lock me-1"></i>Auto-saved to localStorage</div>
+        <button id="clearNotesBtn" class="btn btn-sm btn-outline-secondary">Clear Notes</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="phaseModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content border-0 rounded-4">
+        <div class="modal-header">
+          <div>
+            <div class="small-kicker mb-1">Phase Completion</div>
+            <h5 class="modal-title fw-bold" id="phaseModalTitle">Phase Complete</h5>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="phaseModalBody"></div>
+        <div class="modal-footer">
+          <button type="button" id="phaseContinueBtn" class="btn btn-cyber">Continue</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="feedbackModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 rounded-4">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Investigation Feedback</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="feedbackBody"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-cyber" data-bs-dismiss="modal">Understood</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const STORAGE_KEY = 'operationAPT28_state_v1';
+
+    const PHASES = [
+      { name: 'Reconnaissance & Resource Development', threat: 'Low', badge: 'Intelligence Analyst', summaryTitle: 'Reconnaissance Assessment Complete', summary: ['Spearphishing Link Identified', 'Compromised Email Accounts Identified'] },
+      { name: 'Initial Access & Execution', threat: 'Medium', badge: 'Threat Hunter', summaryTitle: 'Execution Assessment Complete', summary: ['User Execution Confirmed', 'Execution Mechanism Identified'] },
+      { name: 'Persistence', threat: 'High', badge: 'Persistence Analyst', summaryTitle: 'Persistence Mechanism Identified', summary: ['Registry Persistence Confirmed'] },
+      { name: 'Defense Evasion', threat: 'High', badge: 'Detection Engineer', summaryTitle: 'Defense Evasion Investigation Complete', summary: ['Trusted Binary Abuse Identified', 'External Intelligence Investigation Completed'] },
+      { name: 'Discovery', threat: 'Critical', badge: null, summaryTitle: 'Discovery Activity Confirmed', summary: ['Network Sniffing Observed'] },
+      { name: 'Lateral Movement', threat: 'Critical', badge: null, summaryTitle: 'Lateral Movement Confirmed', summary: ['Remote Services Monitoring Priority Established'] },
+      { name: 'Collection & Exfiltration', threat: 'Critical', badge: 'APT28 Investigator', summaryTitle: 'Threat Investigation Complete', summary: ['Collection Target Identified', 'Exfiltration Method Identified'] }
+    ];
+
+    const TASKS = [
+      {
+        id: 1, phase: 0,
+        request: 'Threat intelligence suggests APT28 may be attempting to identify potential targets while preparing for initial compromise. Using MITRE ATT&CK Navigator, determine which ATT&CK technique is used for both reconnaissance and initial access.',
+        expected: ['spearphishing link'],
+        type: 'multi',
+        evidence: 'Spearphishing Activity Identified',
+        hint1: 'Look for the technique that can be used to collect information and deliver malicious content by email.',
+        hint2: 'The technique name includes the word “spearphishing” and specifically references a link.',
+      },
+      {
+        id: 2, phase: 0,
+        request: 'APT28 commonly develops resources before launching operations. Determine which accounts are likely to be compromised or controlled during resource development activities.',
+        expected: ['email accounts'],
+        type: 'multi',
+        evidence: 'Compromised Email Accounts Identified',
+        hint1: 'Think about the account type used to support phishing infrastructure and messaging.',
+        hint2: 'The answer is a common account type used for communication and impersonation.',
+      },
+      {
+        id: 3, phase: 1,
+        request: 'Investigate how users may have unknowingly executed malicious content. Identify the two ATT&CK User Execution techniques associated with APT28.',
+        expected: ['malicious file', 'malicious link'],
+        type: 'multi',
+        evidence: 'User Execution Confirmed',
+        hint1: 'User execution often starts with a file or a link delivered to the victim.',
+        hint2: 'Both answers share the same prefix. One is a file; the other is a link.',
+      },
+      {
+        id: 4, phase: 1,
+        request: 'Investigate execution artifacts that may indicate successful attacker activity. Identify the scripting interpreters commonly associated with execution.',
+        expected: ['powershell', 'windows command shell'],
+        type: 'multi',
+        evidence: 'Execution Mechanism Identified',
+        hint1: 'These are built-in Windows command interpreters frequently abused by attackers.',
+        hint2: 'One is PowerShell; the other is the classic Windows command shell.',
+      },
+      {
+        id: 5, phase: 2,
+        request: 'Registry modifications have been observed on a potentially compromised system. Identify the ATT&CK persistence mechanism that should be monitored.',
+        expected: ['registry run keys'],
+        type: 'multi',
+        evidence: 'Persistence Mechanism Identified',
+        hint1: 'Look for the registry-based auto-start mechanism.',
+        hint2: 'The technique name mentions both the registry and run keys.',
+      },
+      {
+        id: 6, phase: 3,
+        request: 'APT28 frequently abuses trusted Windows binaries. Identify the system binary that should be monitored for proxy execution.',
+        expected: ['rundll32'],
+        type: 'multi',
+        evidence: 'Defense Evasion Technique Identified',
+        hint1: 'This is a legitimate Windows binary often abused to run code through DLL entry points.',
+        hint2: 'The binary name starts with “run” and ends with “32”.',
+      },
+      {
+        id: 7, phase: 3,
+        request: 'Field investigation task: using VirusTotal, research Rundll32 and determine the first year in which the sample was submitted. Accept any non-empty answer.',
+        expected: [],
+        type: 'nonempty',
+        evidence: 'External Intelligence Investigation Completed',
+        hint1: 'Open the external intelligence source and inspect the sample history or earliest submission information.',
+        hint2: 'Any valid year format is acceptable so long as it is not blank.',
+      },
+      {
+        id: 8, phase: 4,
+        request: 'Tcpdump has been discovered on a compromised host. Determine which ATT&CK Discovery technique this activity suggests.',
+        expected: ['network sniffing'],
+        type: 'multi',
+        evidence: 'Discovery Activity Confirmed',
+        hint1: 'This technique focuses on capturing and inspecting network traffic.',
+        hint2: 'The answer includes the word “network” and the act of sniffing.',
+      },
+      {
+        id: 9, phase: 5,
+        request: 'APT28 may have expanded access through remote services. Identify which remote services should be monitored.',
+        expected: ['smb', 'windows admin shares'],
+        type: 'multiAny',
+        evidence: 'Lateral Movement Confirmed',
+        hint1: 'Look for the common Windows file-sharing and admin-sharing services used for remote movement.',
+        hint2: 'Either SMB or Windows Admin Shares is valid; both are commonly associated with the same access path.',
+      },
+      {
+        id: 10, phase: 6,
+        request: 'Identify the information repository likely targeted by APT28.',
+        expected: ['sharepoint'],
+        type: 'multi',
+        evidence: 'Collection Target Identified',
+        hint1: 'This is a Microsoft collaboration and document repository platform.',
+        hint2: 'The answer begins with “Share” and ends with “Point”.',
+      },
+      {
+        id: 11, phase: 6,
+        request: 'Identify the proxy methods that may be used during exfiltration.',
+        expected: ['external proxy', 'multi-hop proxy'],
+        type: 'multi',
+        evidence: 'Exfiltration Method Identified',
+        hint1: 'Think about proxy chaining and relays used to hide the true source.',
+        hint2: 'One proxy is external; the other uses multiple hops to obscure attribution.',
+      }
+    ];
+
+    const DEFAULT_STATE = {
+      started: false,
+      analystName: '',
+      score: 100,
+      completedTasks: [],
+      taskMeta: {},
+      evidence: [],
+      badges: [],
+      notes: '',
+      currentTaskIndex: 0,
+      phaseSummaryQueued: null,
+      completedPhases: [],
+      uiFeedback: null
+    };
+
+    let state = loadState();
+
+    const els = {
+      missionBriefCard: document.getElementById('missionBriefCard'),
+      investigationApp: document.getElementById('investigationApp'),
+      completionWrap: document.getElementById('completionWrap'),
+      beginBtn: document.getElementById('beginBtn'),
+      resetBtn: document.getElementById('resetBtn'),
+      restartBtn: document.getElementById('restartBtn'),
+      downloadReportBtn: document.getElementById('downloadReportBtn'),
+      phaseContinueBtn: document.getElementById('phaseContinueBtn'),
+      headerProgress: document.getElementById('headerProgress'),
+      headerScore: document.getElementById('headerScore'),
+      headerRank: document.getElementById('headerRank'),
+      headerThreat: document.getElementById('headerThreat'),
+      sidebarProgress: document.getElementById('sidebarProgress'),
+      sidebarScore: document.getElementById('sidebarScore'),
+      sidebarRank: document.getElementById('sidebarRank'),
+      sidebarThreat: document.getElementById('sidebarThreat'),
+      sideScore: document.getElementById('sideScore'),
+      sideRank: document.getElementById('sideRank'),
+      sideThreat: document.getElementById('sideThreat'),
+      progressBar: document.getElementById('progressBar'),
+      progressLabel: document.getElementById('progressLabel'),
+      completedFindingsLabel: document.getElementById('completedFindingsLabel'),
+      completedTasksList: document.getElementById('completedTasksList'),
+      evidenceBoardSidebar: document.getElementById('evidenceBoardSidebar'),
+      badgesSidebar: document.getElementById('badgesSidebar'),
+      mainContent: document.getElementById('mainContent'),
+      analystNameInput: document.getElementById('analystNameInput'),
+      notesTextarea: document.getElementById('notesTextarea'),
+      clearNotesBtn: document.getElementById('clearNotesBtn'),
+      finalScore: document.getElementById('finalScore'),
+      finalRank: document.getElementById('finalRank'),
+      finalTimeline: document.getElementById('finalTimeline'),
+      finalEvidence: document.getElementById('finalEvidence'),
+      finalBadges: document.getElementById('finalBadges'),
+      feedbackBody: document.getElementById('feedbackBody'),
+      phaseModalTitle: document.getElementById('phaseModalTitle'),
+      phaseModalBody: document.getElementById('phaseModalBody'),
+      phaseModal: document.getElementById('phaseModal'),
+      phaseModalInstance: null,
+      feedbackModal: document.getElementById('feedbackModal'),
+      feedbackModalInstance: null,
+    };
+
+    function loadState(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          taskMeta: parsed.taskMeta || {},
+          completedTasks: parsed.completedTasks || [],
+          evidence: parsed.evidence || [],
+          badges: parsed.badges || [],
+          completedPhases: parsed.completedPhases || [],
+          uiFeedback: parsed.uiFeedback || null
+        };
+      }catch(e){
+        console.warn('State load failed', e);
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function normalizeText(value){
+      return String(value || '')
+        .toLowerCase()
+        .replace(/&/g, ' and ')
+        .replace(/[/\\|,;:+()[\]{}"'’`._-]/g, ' ')
+        .replace(/\bthe\b/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .replace(/\s/g, '');
+    }
+
+    function currentTask(){
+      return TASKS[state.currentTaskIndex] || null;
+    }
+
+    function totalTasks(){ return TASKS.length; }
+
+    function progressPct(){
+      return Math.round((state.completedTasks.length / totalTasks()) * 100);
+    }
+
+    function getRank(score){
+      if(score <= 30) return 'Trainee Analyst';
+      if(score <= 60) return 'SOC Analyst';
+      if(score <= 80) return 'Threat Hunter';
+      if(score <= 99) return 'Detection Engineer';
+      return 'APT28 Investigator';
+    }
+
+    function getThreatLevel(){
+      const task = currentTask();
+      if(!task) return 'Critical';
+      return PHASES[task.phase].threat;
+    }
+
+    function canShowReveal(task){
+      const meta = state.taskMeta[task.id] || { hintsUsed: 0, revealed: false };
+      return meta.hintsUsed >= 2 || meta.revealed;
+    }
+
+    function ensureTaskMeta(taskId){
+      if(!state.taskMeta[taskId]) state.taskMeta[taskId] = { hintsUsed: 0, revealed: false };
+      return state.taskMeta[taskId];
+    }
+
+    function updateScore(delta){
+      state.score = Math.max(0, state.score + delta);
+      flashScore();
+      saveState();
+    }
+
+    function flashScore(){
+      document.querySelectorAll('[id$="Score"], [id$="score"]').forEach(el => {
+        el.classList.remove('score-flash');
+        void el.offsetWidth;
+        el.classList.add('score-flash');
+      });
+    }
+
+    function updateEvidence(evidenceText){
+      if(!state.evidence.includes(evidenceText)) state.evidence.push(evidenceText);
+      saveState();
+    }
+
+    function unlockBadge(badge){
+      if(!badge) return;
+      if(!state.badges.includes(badge)) state.badges.push(badge);
+      saveState();
+    }
+
+    function markCompleted(task){
+      if(!state.completedTasks.includes(task.id)) state.completedTasks.push(task.id);
+      if(!state.completedPhases.includes(task.phase)) state.completedPhases.push(task.phase);
+      updateEvidence(task.evidence);
+      const phase = PHASES[task.phase];
+      if(phase.badge) unlockBadge(phase.badge);
+      saveState();
+    }
+
+    function setCurrentTaskByIndex(index){
+      state.currentTaskIndex = index;
+      saveState();
+      renderAll();
+    }
+
+    function phaseCompleteForIndex(phaseIndex){
+      return TASKS.filter(t => t.phase === phaseIndex).every(t => state.completedTasks.includes(t.id));
+    }
+
+    function firstIncompleteTaskIndex(){
+      for(let i=0; i<TASKS.length; i++){
+        if(!state.completedTasks.includes(TASKS[i].id)) return i;
+      }
+      return TASKS.length;
+    }
+
+    function renderAll(){
+      const hasStarted = state.started;
+      els.missionBriefCard.classList.toggle('d-none', hasStarted);
+      els.investigationApp.classList.toggle('d-none', !hasStarted);
+      els.completionWrap.classList.toggle('d-none', !(hasStarted && state.currentTaskIndex >= TASKS.length));
+
+      els.analystNameInput.value = state.analystName || '';
+      els.notesTextarea.value = state.notes || '';
+
+      const pct = progressPct();
+      const score = state.score;
+      const rank = getRank(score);
+      const threat = getThreatLevel();
+
+      ['headerProgress','sidebarProgress'].forEach(id => document.getElementById(id).textContent = pct + '%');
+      ['headerScore','sidebarScore','sideScore'].forEach(id => document.getElementById(id).textContent = score);
+      ['headerRank','sidebarRank','sideRank'].forEach(id => document.getElementById(id).textContent = rank);
+      ['headerThreat','sidebarThreat','sideThreat'].forEach(id => document.getElementById(id).textContent = threat);
+
+      els.progressBar.style.width = pct + '%';
+      els.progressLabel.textContent = `${pct}% complete`;
+      els.completedFindingsLabel.textContent = `${state.completedTasks.length} / ${totalTasks()} findings`;
+      els.completedTasksList.innerHTML = state.completedTasks.length
+        ? `<ul class="mb-0 ps-3">${state.completedTasks.map(id => `<li>${TASKS.find(t=>t.id===id)?.evidence || ''}</li>`).join('')}</ul>`
+        : '<div class="mini-muted">No findings recorded yet.</div>';
+
+      renderEvidenceBoard();
+      renderBadges();
+      renderMain();
+      renderCompletion();
+
+      saveState();
+    }
+
+    function renderEvidenceBoard(){
+      const items = state.evidence;
+      if(!items.length){
+        els.evidenceBoardSidebar.innerHTML = '<div class="mini-muted">No evidence collected yet.</div>';
+        return;
+      }
+      els.evidenceBoardSidebar.innerHTML = items.map(item => `
+        <div class="evidence-item d-flex gap-3 align-items-start">
+          <div class="icon"><i class="bi bi-pin-angle-fill"></i></div>
+          <div>
+            <div class="fw-semibold">${item}</div>
+            <div class="small text-secondary">Added to case file</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderBadges(){
+      const all = ['Intelligence Analyst','Threat Hunter','Persistence Analyst','Detection Engineer','APT28 Investigator'];
+      els.badgesSidebar.innerHTML = all.map(name => {
+        const earned = state.badges.includes(name);
+        return `<span class="badge-chip ${earned ? '' : 'badge-locked'}"><i class="bi ${earned ? 'bi-patch-check-fill' : 'bi-patch'}"></i>${name}</span>`;
+      }).join(' ');
+    }
+
+    function taskStatusBadge(task){
+      const complete = state.completedTasks.includes(task.id);
+      const meta = state.taskMeta[task.id] || { hintsUsed: 0 };
+      const hintText = meta.hintsUsed ? `${meta.hintsUsed} hint${meta.hintsUsed > 1 ? 's' : ''} used` : 'No hints used';
+      return `
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          <span class="task-step"><i class="bi bi-clipboard-data"></i> Intelligence Request ${String(task.id).padStart(2,'0')}</span>
+          <span class="objective-tag"><i class="bi bi-bullseye"></i> ${PHASES[task.phase].name}</span>
+          <span class="objective-tag"><i class="bi bi-info-circle"></i> ${hintText}</span>
+          ${complete ? '<span class="badge text-bg-success rounded-pill"><i class="bi bi-check2-circle me-1"></i>Completed</span>' : '<span class="badge text-bg-primary rounded-pill">Active</span>'}
+        </div>
+      `;
+    }
+
+    function renderMain(){
+      if(!state.started) return;
+
+      if(state.currentTaskIndex >= TASKS.length){
+        els.mainContent.innerHTML = '';
+        return;
+      }
+
+      const task = currentTask();
+      const meta = ensureTaskMeta(task.id);
+      const revealAvailable = canShowReveal(task);
+      const progress = state.completedTasks.length + 1;
+
+      const revealedAnswer = meta.revealedAnswer || (task.type === 'nonempty'
+        ? (task.revealText || 'Any non-empty answer is acceptable.')
+        : task.expected.join(' and '));
+      const answerPrefill = meta.revealed ? revealedAnswer : (meta.prefill || '');
+      const complete = state.completedTasks.includes(task.id);
+
+      const hint1Disabled = meta.hintsUsed >= 1;
+      const hint2Disabled = meta.hintsUsed >= 2;
+      const activeFeedback = state.uiFeedback && state.uiFeedback.taskId === task.id ? state.uiFeedback : meta.lastFeedback;
+      const flashHTML = activeFeedback ? `
+                  <div class="alert alert-${activeFeedback.type} alert-soft mt-4 mb-0" role="alert">
+                    <div class="fw-bold mb-1">${escapeHtml(activeFeedback.title)}</div>
+                    <div>${escapeHtml(activeFeedback.message)}</div>
+                  </div>` : '';
+
+      els.mainContent.innerHTML = `
+        <div class="task-shell p-4 p-lg-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+            <div>
+              <div class="small-kicker mb-2">Current Investigation Task</div>
+              <h2 class="h3 fw-bold mb-2">Mission Objective</h2>
+              <div class="text-secondary">Only the active intelligence request is visible. Completing it unlocks the next step of the case.</div>
+            </div>
+            <div class="text-end">
+              <div class="small text-uppercase fw-bold text-secondary">Finding ${progress} of ${totalTasks()}</div>
+              <div class="fs-5 fw-bold">${PHASES[task.phase].name}</div>
+            </div>
+          </div>
+
+          <div class="mb-4">${taskStatusBadge(task)}</div>
+
+          <div class="panel-soft p-4 mb-4">
+            <div class="small text-secondary text-uppercase fw-bold mb-2">Intelligence Source</div>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+              <span class="badge text-bg-primary">MITRE ATT&CK Navigator</span>
+              ${task.id === 7 ? '<span class="badge text-bg-warning">VirusTotal</span>' : ''}
+            </div>
+            <div class="mt-3 fw-semibold">${task.request}</div>
+          </div>
+
+          <div class="row g-4">
+            <div class="col-lg-8">
+              <div class="panel-soft p-4 h-100">
+                <label class="form-label fw-bold">Analyst Response</label>
+                <input id="answerInput" class="form-control answer-input mb-3" placeholder="Type your investigation answer" value="${escapeHtml(answerPrefill)}" ${complete ? 'disabled' : ''} />
+                <div class="d-flex flex-wrap gap-2">
+                  <button id="submitAnswerBtn" class="btn btn-cyber px-4" ${complete ? 'disabled' : ''}><i class="bi bi-send-check me-2"></i>Submit Analysis</button>
+                  <button id="hint1Btn" class="btn btn-outline-cyber" ${hint1Disabled || complete ? 'disabled' : ''}><i class="bi bi-lightbulb me-2"></i>Hint 1 (-2)</button>
+                  <button id="hint2Btn" class="btn btn-outline-cyber" ${hint2Disabled || complete ? 'disabled' : ''}><i class="bi bi-lightbulb-fill me-2"></i>Hint 2 (-5)</button>
+                  <button id="revealBtn" class="btn btn-outline-warning" ${(!revealAvailable || complete) ? 'disabled' : ''}><i class="bi bi-eye me-2"></i>Reveal Answer (-10)</button>
+                </div>
+                <div id="taskFeedback" class="mt-4">${flashHTML}</div>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <div class="panel-soft p-4 mb-4">
+                <div class="small text-secondary text-uppercase fw-bold mb-2">Evidence Added</div>
+                <div class="fw-semibold">${task.evidence}</div>
+                <div class="mini-muted mt-2">This evidence will be added automatically when the task is completed.</div>
+              </div>
+              <div class="panel-soft p-4">
+                <div class="small text-secondary text-uppercase fw-bold mb-2">Completion Summary</div>
+                <div class="fw-semibold">${PHASES[task.phase].summaryTitle}</div>
+                <ul class="mt-2 mb-0 ps-3">
+                  ${PHASES[task.phase].summary.map(item => `<li>${item}</li>`).join('')}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      wireTaskButtons(task);
+    }
+
+    function setTaskFeedback(taskId, type, title, message){
+      const meta = ensureTaskMeta(taskId);
+      const payload = { taskId, type, title, message, timestamp: Date.now() };
+      meta.lastFeedback = { type, title, message, timestamp: payload.timestamp };
+      state.uiFeedback = payload;
+      saveState();
+    }
+
+    function clearTaskFeedback(taskId){
+      const meta = ensureTaskMeta(taskId);
+      delete meta.lastFeedback;
+      if(state.uiFeedback && state.uiFeedback.taskId === taskId){
+        state.uiFeedback = null;
+      }
+      saveState();
+    }
+
+    function wireTaskButtons(task){
+      const answerInput = document.getElementById('answerInput');
+      const submitAnswerBtn = document.getElementById('submitAnswerBtn');
+      const hint1Btn = document.getElementById('hint1Btn');
+      const hint2Btn = document.getElementById('hint2Btn');
+      const revealBtn = document.getElementById('revealBtn');
+      const feedback = document.getElementById('taskFeedback');
+      const meta = ensureTaskMeta(task.id);
+
+      function showFeedback(type, title, message){
+        feedback.innerHTML = `
+          <div class="alert alert-${type} alert-soft mb-0" role="alert">
+            <div class="fw-bold mb-1">${title}</div>
+            <div>${message}</div>
+          </div>`;
+      }
+
+      submitAnswerBtn?.addEventListener('click', () => {
+        const val = answerInput.value.trim();
+        if(validateAnswer(task, val)){
+          clearTaskFeedback(task.id);
+          completeTask(task);
+        }else{
+          showFeedback('danger', 'Analyst Review Required', 'The evidence does not yet support that conclusion. Review the Navigator data, compare terminology carefully, and try again.');
+        }
+      });
+
+      hint1Btn?.addEventListener('click', () => {
+        if(meta.hintsUsed >= 1) return;
+        meta.hintsUsed = 1;
+        updateScore(-2);
+        setTaskFeedback(task.id, 'info', 'Hint 1 Issued', task.hint1);
+        renderAll();
+      });
+
+      hint2Btn?.addEventListener('click', () => {
+        if(meta.hintsUsed >= 2) return;
+        meta.hintsUsed = 2;
+        updateScore(-5);
+        setTaskFeedback(task.id, 'info', 'Hint 2 Issued', task.hint2);
+        renderAll();
+      });
+
+      revealBtn?.addEventListener('click', () => {
+        if(!canShowReveal(task)) return;
+        if(!meta.revealed){
+          meta.revealed = true;
+          meta.revealedAnswer = task.type === 'nonempty'
+            ? (task.revealText || 'Any non-empty answer is acceptable.')
+            : task.expected.join(' and ');
+          updateScore(-10);
+        }
+        setTaskFeedback(task.id, 'warning', 'Answer Revealed', 'The response has been surfaced for case review. Submit it when ready.');
+        renderAll();
+      });
+    }
+
+    function validateAnswer(task, value){
+      if(task.type === 'nonempty'){
+        return String(value || '').trim().length > 0;
+      }
+      const normalized = normalizeText(value);
+      if(!normalized) return false;
+
+      if(task.type === 'multiAny'){
+        return task.expected.some(exp => normalized.includes(normalizeText(exp)));
+      }
+
+      return task.expected.every(exp => normalized.includes(normalizeText(exp)));
+    }
+
+    function completeTask(task){
+      if(state.completedTasks.includes(task.id)) return;
+      markCompleted(task);
+      state.uiFeedback = null;
+      state.currentTaskIndex += 1;
+      saveState();
+      renderAll();
+
+      const phaseFinished = phaseCompleteForIndex(task.phase);
+      if(phaseFinished){
+        state.phaseSummaryQueued = task.phase;
+        showPhaseCompletion(task.phase);
+      }
+      if(state.currentTaskIndex >= TASKS.length){
+        renderAll();
+      }
+    }
+
+    function showPhaseCompletion(phaseIndex){
+      const phase = PHASES[phaseIndex];
+      const body = `
+        <div class="phase-summary p-4">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="fs-1 text-primary"><i class="bi bi-clipboard2-pulse"></i></div>
+            <div>
+              <div class="small-kicker mb-1">Phase Complete</div>
+              <h5 class="fw-bold mb-0">${phase.summaryTitle}</h5>
+            </div>
+          </div>
+          <div class="mb-3">
+            <div class="fw-semibold mb-2">Key Findings</div>
+            <ul class="mb-0 ps-3">
+              ${phase.summary.map(item => `<li>${item}</li>`).join('')}
+            </ul>
+          </div>
+          ${phase.badge ? `<div class="alert alert-success mb-0"><i class="bi bi-award me-2"></i>Badge Earned: <strong>${phase.badge}</strong></div>` : '<div class="alert alert-info mb-0"><i class="bi bi-info-circle me-2"></i>No new badge was assigned in this phase. The case file still progresses.</div>'}
+        </div>
+      `;
+      els.phaseModalTitle.textContent = phase.name;
+      els.phaseModalBody.innerHTML = body;
+      if(!els.phaseModalInstance) els.phaseModalInstance = new bootstrap.Modal(els.phaseModal);
+      els.phaseModalInstance.show();
+    }
+
+    function nextFromPhaseSummary(){
+      if(els.phaseModalInstance) els.phaseModalInstance.hide();
+      state.phaseSummaryQueued = null;
+      saveState();
+      if(state.currentTaskIndex < TASKS.length){
+        renderAll();
+      }else{
+        renderAll();
+      }
+    }
+
+    function renderCompletion(){
+      if(state.currentTaskIndex < TASKS.length) return;
+      els.finalScore.textContent = state.score;
+      els.finalRank.textContent = getRank(state.score);
+
+      const timelineHTML = TASKS.map(task => `
+        <div class="timeline-item">
+          <div class="fw-bold">${task.evidence}</div>
+          <div class="text-secondary small">${PHASES[task.phase].name}</div>
+        </div>
+      `).join('');
+      els.finalTimeline.innerHTML = timelineHTML;
+
+      els.finalEvidence.innerHTML = state.evidence.map(ev => `
+        <div class="evidence-item d-flex gap-3 align-items-start">
+          <div class="icon"><i class="bi bi-check2-circle"></i></div>
+          <div>
+            <div class="fw-semibold">${ev}</div>
+            <div class="small text-secondary">Validated during the investigation</div>
+          </div>
+        </div>
+      `).join('');
+
+      const all = ['Intelligence Analyst','Threat Hunter','Persistence Analyst','Detection Engineer','APT28 Investigator'];
+      els.finalBadges.innerHTML = all.map(name => `
+        <span class="badge-chip ${state.badges.includes(name) ? '' : 'badge-locked'}"><i class="bi ${state.badges.includes(name) ? 'bi-patch-check-fill' : 'bi-patch'}"></i>${name}</span>
+      `).join(' ');
+    }
+
+    function escapeHtml(str){
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[s]));
+    }
+
+    function beginInvestigation(){
+      state.started = true;
+      state.uiFeedback = null;
+      if(!state.currentTaskIndex) state.currentTaskIndex = firstIncompleteTaskIndex();
+      saveState();
+      renderAll();
+    }
+
+    function resetInvestigation(){
+      if(!confirm('Reset the investigation and clear all saved progress?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = structuredClone(DEFAULT_STATE);
+      renderAll();
+    }
+
+    function downloadReport(){
+      const report = {
+        title: 'Operation APT28 - After Action Report',
+        analystName: state.analystName || 'Unnamed Analyst',
+        score: state.score,
+        rank: getRank(state.score),
+        progress: progressPct(),
+        threatLevel: 'Critical',
+        completedTasks: state.completedTasks.map(id => {
+          const t = TASKS.find(x => x.id === id);
+          return { id: t.id, evidence: t.evidence, phase: PHASES[t.phase].name };
+        }),
+        evidence: state.evidence,
+        badges: state.badges,
+        notes: state.notes,
+        completedPhases: state.completedPhases
+      };
+      const blob = new Blob([JSON.stringify(report, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'operation-apt28-after-action-report.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function autoOpenPhaseModalIfQueued(){
+      if(state.phaseSummaryQueued === null) return;
+      showPhaseCompletion(state.phaseSummaryQueued);
+    }
+
+    function init(){
+      els.beginBtn.addEventListener('click', beginInvestigation);
+      els.resetBtn.addEventListener('click', resetInvestigation);
+      els.restartBtn?.addEventListener('click', resetInvestigation);
+      els.downloadReportBtn?.addEventListener('click', downloadReport);
+      els.phaseContinueBtn?.addEventListener('click', nextFromPhaseSummary);
+      els.analystNameInput.addEventListener('input', e => {
+        state.analystName = e.target.value;
+        saveState();
+      });
+      els.notesTextarea.addEventListener('input', e => {
+        state.notes = e.target.value;
+        saveState();
+      });
+      els.clearNotesBtn.addEventListener('click', () => {
+        state.notes = '';
+        els.notesTextarea.value = '';
+        saveState();
+      });
+
+      const openCanvas = document.getElementById('notebookCanvas');
+      openCanvas.addEventListener('shown.bs.offcanvas', () => els.notesTextarea.focus());
+
+      if(!els.feedbackModalInstance) els.feedbackModalInstance = new bootstrap.Modal(els.feedbackModal);
+
+      renderAll();
+      autoOpenPhaseModalIfQueued();
+
+      if(state.started && state.currentTaskIndex < TASKS.length){
+        setTimeout(() => {
+          const input = document.getElementById('answerInput');
+          if(input) input.focus();
+        }, 100);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
